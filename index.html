@@ -353,6 +353,7 @@
       return [
         "Editorial cartoon poster illustration, consistent character identity,",
         `outfit: ${theme.outfit}.`,
+        `Aspect ratio ${els.ratio.value}.`,
         `Mood & palette: ${theme.label}, soft cream and gold accents, no text, no watermark, clean composition.`
       ].join(" ");
     }
@@ -517,9 +518,9 @@
 
       const handle = els.handle.value.trim();
       if (handle) {
-        ctx.font = `500 24px "Plus Jakarta Sans", sans-serif`;
+        ctx.font = `600 32px "Plus Jakarta Sans", sans-serif`;
         ctx.fillStyle = theme.accent;
-        ctx.fillText(handle, w / 2, h * 0.87);
+        ctx.fillText(handle, w / 2, h * 0.875);
       }
 
       $("fontSizeVal").textContent = `${fSize}px`;
@@ -535,26 +536,79 @@
         els.status.textContent = "API Key belum diisi. Gunakan tombol Salin Prompt AI atau unggah latar manual.";
         return;
       }
+
       const theme = detectTheme(els.quote.value);
       const prompt = buildPrompt(theme);
       els.status.className = "status";
-      els.status.textContent = "Memanggil Gemini API untuk membuat ilustrasi...";
+      els.status.textContent = "Memeriksa model AI yang tersedia...";
+
       try {
+        const listRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`
+        );
+        const listData = await listRes.json();
+        if (!listRes.ok) {
+          throw new Error(`${listRes.status}: ${listData?.error?.message || "Gagal mengambil daftar model"}`);
+        }
+
+        const models = listData.models || [];
+        const geminiImgModel = models.find((m) =>
+          /gemini.*image|imagen/i.test(m.name || "") &&
+          (m.supportedGenerationMethods || []).includes("generateContent")
+        );
+
+        if (!geminiImgModel) {
+          const names = models.map((m) => m.name).slice(0, 6).join(", ");
+          throw new Error(`Tidak ada model gambar dengan generateContent di akun ini. Contoh model: ${names || "-"}`);
+        }
+
+        els.status.textContent = `Membuat ilustrasi via ${geminiImgModel.name}...`;
+
+        const parts = [{ text: prompt }];
+        if (charImg) {
+          const tempCanvas = document.createElement("canvas");
+          tempCanvas.width = 512;
+          tempCanvas.height = 512;
+          tempCanvas.getContext("2d").drawImage(charImg, 0, 0, 512, 512);
+          const b64Ref = tempCanvas.toDataURL("image/jpeg", 0.8).split(",")[1];
+          parts.push({ inlineData: { mimeType: "image/jpeg", data: b64Ref } });
+        }
+
         const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(key)}`,
+          `https://generativelanguage.googleapis.com/v1beta/${geminiImgModel.name}:generateContent?key=${encodeURIComponent(key)}`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              instances: [{ prompt }],
-              parameters: { sampleCount: 1, aspectRatio: els.ratio.value }
+              contents: [{ parts }],
+              generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
             })
           }
         );
+
         const data = await res.json();
-        if (!res.ok) throw new Error(`${res.status}: ${data?.error?.message || "Gagal membuat gambar AI"}`);
-        const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
-        if (!b64) throw new Error("Respons tidak berisi data gambar.");
+        if (!res.ok) {
+          throw new Error(`${res.status}: ${data?.error?.message || "Gagal membuat gambar AI"}`);
+        }
+
+        const candidates = data?.candidates || [];
+        let outBase64 = "";
+        let outMime = "image/png";
+        for (const c of candidates) {
+          for (const p of c?.content?.parts || []) {
+            if (p?.inlineData?.data) {
+              outBase64 = p.inlineData.data;
+              outMime = p.inlineData.mimeType || "image/png";
+              break;
+            }
+          }
+          if (outBase64) break;
+        }
+
+        if (!outBase64) {
+          throw new Error("Respons tidak berisi data gambar (inlineData).");
+        }
+
         const img = new Image();
         img.onload = () => {
           aiImg = img;
@@ -562,7 +616,7 @@
           els.status.className = "status";
           els.status.textContent = "Ilustrasi AI berhasil ditempelkan ke poster.";
         };
-        img.src = `data:image/png;base64,${b64}`;
+        img.src = `data:${outMime};base64,${outBase64}`;
       } catch (err) {
         els.status.className = "status err";
         els.status.textContent = `Gagal AI (${err.message}). Poster tetap aman dan bisa diunduh.`;

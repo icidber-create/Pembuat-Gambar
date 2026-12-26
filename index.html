@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KartunBijak Studio Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --surface: #fffdf9;
+      --surface-2: #f8f4ec;
+      --ink: #1f2520;
+      --muted: #5d665e;
+      --accent: #2f4839;
+      --accent-soft: #e4ece6;
+      --gold: #a98749;
+      --line: #dcd4c4;
+      --danger: #8e2d2d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(31, 37, 32, 0.05);
+    }
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.55rem;
+    }
+    .topbar p {
+      margin: 2px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    h2 {
+      margin: 16px 0 8px;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+    h2:first-child { margin-top: 0; }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin: 10px 0 5px;
+    }
+    textarea, input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .info-card {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .prompt-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #f4f1ea;
+      border: 1px dashed var(--gold);
+      font-size: 0.78rem;
+      color: #3a3f39;
+      white-space: pre-wrap;
+      max-height: 110px;
+      overflow: auto;
+    }
+    .range-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; margin-top: 10px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    button {
+      border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; flex: 1; }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    canvas {
+      width: 100%;
+      max-width: 470px;
+      height: auto;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #efe9dc;
+    }
+    .status {
+      width: 100%;
+      max-width: 470px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 0.83rem;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .status.err { border-color: var(--danger); color: var(--danger); background: #fdf2f2; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="panel topbar">
+      <div>
+        <h1>KartunBijak Studio Pro</h1>
+        <p>Kalimat bijak otomatis menyesuaikan busana karakter, ornamen editorial, dan tata letak poster</p>
+      </div>
+      <span class="pill">HTML5 Canvas + AI Opsional</span>
+    </header>
+
+    <aside class="panel">
+      <h2>1. Pesan &amp; Karakter</h2>
+      <label for="quoteInput">Kalimat Bijak / Nasehat</label>
+      <textarea id="quoteInput">Keindahan hidup tidak terletak pada seberapa banyak yang kita miliki, melainkan seberapa dalam rasa syukur di dalam hati.</textarea>
+
+      <div class="chips">
+        <button type="button" class="chip" data-preset="sabar">Sabar &amp; Tenang</button>
+        <button type="button" class="chip" data-preset="juang">Perjuangan</button>
+        <button type="button" class="chip" data-preset="syukur">Syukur &amp; Adab</button>
+        <button type="button" class="chip" data-preset="ilmu">Ilmu &amp; Refleksi</button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="authorInput">Sumber / Penulis</label>
+          <input id="authorInput" type="text" value="Kebijaksanaan Hari Ini" />
+        </div>
+        <div>
+          <label for="handleInput">Handle / Watermark</label>
+          <input id="handleInput" type="text" value="@kartunbijak.id" />
+        </div>
+      </div>
+
+      <label for="charFile">Gambar Karakter Referensi (Auto-Kompres ≤1024px)</label>
+      <input id="charFile" type="file" accept="image/*" />
+
+      <label for="bgFile">Latar / Ilustrasi Manual (Opsional)</label>
+      <input id="bgFile" type="file" accept="image/*" />
+
+      <div class="info-card" id="mappingBox">Memuat pemetaan busana...</div>
+      <div class="prompt-box" id="promptBox"></div>
+      <div class="btn-row">
+        <button type="button" class="btn-ghost" id="copyPromptBtn">Salin Prompt AI</button>
+        <button type="button" class="btn-ghost" id="clearMediaBtn">Reset Gambar</button>
+      </div>
+
+      <h2>2. Tipografi &amp; Bingkai</h2>
+      <div class="grid-2">
+        <div>
+          <label for="ratioSelect">Rasio Aspek</label>
+          <select id="ratioSelect">
+            <option value="9:16" selected>9:16 (Story / Reels)</option>
+            <option value="4:5">4:5 (Feed Sosial)</option>
+            <option value="1:1">1:1 (Persegi)</option>
+          </select>
+        </div>
+        <div>
+          <label for="ornamentSelect">Ornamen &amp; Bingkai</label>
+          <select id="ornamentSelect">
+            <option value="botani" selected>Botani Klasik Emas</option>
+            <option value="ganda">Bingkai Ganda Editorial</option>
+            <option value="geometris">Sudut Geometris Halus</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="fontSelect">Tipografi</label>
+          <select id="fontSelect">
+            <option value="playfair" selected>Playfair Display</option>
+            <option value="cormorant">Cormorant Garamond</option>
+            <option value="sans">Plus Jakarta Sans</option>
+          </select>
+        </div>
+        <div>
+          <label for="charPosSelect">Posisi Karakter</label>
+          <select id="charPosSelect">
+            <option value="bottom" selected>Bawah Tengah (Samar)</option>
+            <option value="right">Kanan Bawah</option>
+            <option value="none">Sembunyikan Karakter</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="range-head"><span>Ukuran Teks</span><span id="fontSizeVal">56px</span></div>
+      <input id="fontSizeRange" type="range" min="36" max="84" value="56" />
+
+      <div class="range-head"><span>Jarak Baris</span><span id="lineHeightVal">1.40</span></div>
+      <input id="lineHeightRange" type="range" min="115" max="175" value="140" />
+
+      <div class="range-head"><span>Posisi Vertikal Teks</span><span id="textYVal">44%</span></div>
+      <input id="textYRange" type="range" min="25" max="65" value="44" />
+
+      <div class="range-head"><span>Ketebalan Overlay Teks</span><span id="overlayVal">76%</span></div>
+      <input id="overlayRange" type="range" min="20" max="95" value="76" />
+
+      <h2>3. Gemini API (Opsional)</h2>
+      <label for="apiKeyInput">Gemini API Key (Disimpan Lokal di Browser)</label>
+      <input id="apiKeyInput" type="password" placeholder="AIza..." />
+
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="renderBtn">Render Poster</button>
+        <button type="button" class="btn-gold" id="aiImageBtn">Buat Ilustrasi AI</button>
+        <button type="button" class="btn-ghost" id="downloadBtn">Unduh PNG</button>
+      </div>
+    </aside>
+
+    <main class="panel preview-panel">
+      <canvas id="posterCanvas" width="1080" height="1920"></canvas>
+      <div class="status" id="statusBox">Siap digunakan. Poster tetap bisa dirender &amp; diunduh tanpa API.</div>
+    </main>
+  </div>
+
+  <script>
+    const THEMES = {
+      syukur: {
+        label: "Syukur & Adab",
+        keywords: ["syukur", "adab", "ikhlas", "doa", "berkah", "hati", "terima kasih"],
+        outfit: "Baju koko/kemeja linen krem lembut + kopiah/selendang rapi, pencahayaan pagi hangat",
+        bgTop: "#f6f0e4", bgBottom: "#e4d8c1", accent: "#9a793e", ink: "#222620"
+      },
+      sabar: {
+        label: "Sabar & Tenang",
+        keywords: ["sabar", "tenang", "damai", "waktu", "napas", "pelan", "ikhtiar"],
+        outfit: "Cardigan sage muda di atas kaus katun putih, duduk santai di dekat jendela kayu",
+        bgTop: "#e8efe9", bgBottom: "#cfddd2", accent: "#3b614e", ink: "#1b2821"
+      },
+      juang: {
+        label: "Perjuangan & Fokus",
+        keywords: ["juang", "kerja", "bangkit", "gagal", "kuat", "berani", "proses"],
+        outfit: "Jaket kasual arang rapi dengan kerah berdiri, ekspresi tegas dan fokus",
+        bgTop: "#ede6dc", bgBottom: "#d4c7b5", accent: "#6d4d30", ink: "#201c18"
+      },
+      ilmu: {
+        label: "Ilmu & Refleksi",
+        keywords: ["ilmu", "baca", "belajar", "guru", "pikiran", "bijak", "tahu"],
+        outfit: "Kemeja oxford biru keabu-abuan dengan rompi rajut rapi, nuansa ruang baca tenang",
+        bgTop: "#e7edf3", bgBottom: "#cedae6", accent: "#335270", ink: "#1a2530"
+      }
+    };
+
+    const PRESETS = {
+      sabar: "Sabar bukan berarti berhenti melangkah, melainkan menjaga hati tetap teduh saat proses terasa lambat.",
+      juang: "Langkah kecil yang diulang setiap hari akan mengalahkan niat besar yang hanya direncanakan.",
+      syukur: "Keindahan hidup tidak terletak pada seberapa banyak yang kita miliki, melainkan seberapa dalam rasa syukur di dalam hati.",
+      ilmu: "Membaca satu halaman dengan penuh perhatian hari ini bisa menyelamatkan banyak keputusan di masa depan."
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      quote: $("quoteInput"), author: $("authorInput"), handle: $("handleInput"),
+      charFile: $("charFile"), bgFile: $("bgFile"),
+      mappingBox: $("mappingBox"), promptBox: $("promptBox"),
+      ratio: $("ratioSelect"), ornament: $("ornamentSelect"),
+      font: $("fontSelect"), charPos: $("charPosSelect"),
+      fontSize: $("fontSizeRange"), lineHeight: $("lineHeightRange"),
+      textY: $("textYRange"), overlay: $("overlayRange"),
+      apiKey: $("apiKeyInput"), canvas: $("posterCanvas"), status: $("statusBox")
+    };
+
+    let charImg = null;
+    let bgImg = null;
+    let aiImg = null;
+
+    els.apiKey.value = localStorage.getItem("kb_gemini_key") || "";
+    els.apiKey.addEventListener("change", () => localStorage.setItem("kb_gemini_key", els.apiKey.value.trim()));
+
+    function detectTheme(text) {
+      const lower = (text || "").toLowerCase();
+      let bestKey = "syukur", bestScore = 0;
+      for (const [k, v] of Object.entries(THEMES)) {
+        const s = v.keywords.reduce((acc, kw) => acc + (lower.includes(kw) ? 1 : 0), 0);
+        if (s > bestScore) { bestScore = s; bestKey = k; }
+      }
+      return { key: bestKey, ...THEMES[bestKey] };
+    }
+
+    function buildPrompt(theme) {
+      return [
+        "Editorial cartoon poster illustration, consistent character identity,",
+        `outfit: ${theme.outfit}.`,
+        `Mood & palette: ${theme.label}, soft cream and gold accents, no text, no watermark, clean composition.`
+      ].join(" ");
+    }
+
+    function compressImage(file, maxSide = 1024) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(img.width * scale));
+            c.height = Math.max(1, Math.round(img.height * scale));
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            const out = new Image();
+            out.onload = () => resolve({ img: out, base64: c.toDataURL("image/jpeg", 0.82).split(",")[1] });
+            out.src = c.toDataURL("image/jpeg", 0.82);
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function wrapLines(ctx, text, maxW) {
+      const words = text.trim().split(/\s+/).filter(Boolean);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (ctx.measureText(test).width <= maxW) cur = test;
+        else { if (cur) lines.push(cur); cur = w; }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function drawBotanicalCorner(ctx, x, y, sx, sy, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(sx, sy);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 120);
+      ctx.quadraticCurveTo(10, 30, 120, 0);
+      ctx.stroke();
+      for (let i = 1; i <= 4; i++) {
+        const t = i * 0.22;
+        const lx = 120 * t;
+        const ly = 120 * (1 - t) * 0.55;
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, 22, 9, -0.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawOrnaments(ctx, w, h, color, mode) {
+      const pad = w * 0.095;
+      ctx.save();
+      ctx.strokeStyle = color;
+      if (mode === "botani") {
+        ctx.lineWidth = 3;
+        ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+        drawBotanicalCorner(ctx, pad, pad, 1, 1, color);
+        drawBotanicalCorner(ctx, w - pad, pad, -1, 1, color);
+        drawBotanicalCorner(ctx, pad, h - pad, 1, -1, color);
+        drawBotanicalCorner(ctx, w - pad, h - pad, -1, -1, color);
+      } else if (mode === "ganda") {
+        ctx.lineWidth = 4;
+        ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(pad + 18, pad + 18, w - (pad + 18) * 2, h - (pad + 18) * 2);
+      } else {
+        const arm = w * 0.11;
+        ctx.lineWidth = 4;
+        const corners = [
+          [pad, pad, 1, 1], [w - pad, pad, -1, 1],
+          [pad, h - pad, 1, -1], [w - pad, h - pad, -1, -1]
+        ];
+        for (const [x, y, dx, dy] of corners) {
+          ctx.beginPath();
+          ctx.moveTo(x + dx * arm, y);
+          ctx.lineTo(x, y);
+          ctx.lineTo(x, y + dy * arm);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function renderPoster() {
+      const sizes = { "9:16": [1080, 1920], "4:5": [1080, 1350], "1:1": [1080, 1080] };
+      const [w, h] = sizes[els.ratio.value] || [1080, 1920];
+      els.canvas.width = w;
+      els.canvas.height = h;
+
+      const ctx = els.canvas.getContext("2d");
+      const theme = detectTheme(els.quote.value);
+      const prompt = buildPrompt(theme);
+      els.mappingBox.innerHTML = `<strong>Tema:</strong> ${theme.label}<br><strong>Busana:</strong> ${theme.outfit}`;
+      els.promptBox.textContent = prompt;
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, theme.bgTop);
+      grad.addColorStop(1, theme.bgBottom);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const art = aiImg || bgImg;
+      if (art) {
+        const scale = Math.max(w / art.width, h / art.height);
+        const dw = art.width * scale, dh = art.height * scale;
+        ctx.drawImage(art, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      }
+
+      if (charImg && els.charPos.value !== "none") {
+        const cw = w * 0.44;
+        const ch = (charImg.height / charImg.width) * cw;
+        const cx = els.charPos.value === "right" ? w - cw - w * 0.08 : (w - cw) / 2;
+        const cy = h - ch - h * 0.09;
+        ctx.save();
+        ctx.globalAlpha = 0.45;
+        ctx.drawImage(charImg, cx, cy, cw, ch);
+        ctx.restore();
+      }
+
+      const alpha = Number(els.overlay.value) / 100;
+      ctx.fillStyle = `rgba(255, 253, 249, ${alpha})`;
+      ctx.fillRect(w * 0.065, h * 0.075, w * 0.87, h * 0.85);
+
+      drawOrnaments(ctx, w, h, theme.accent, els.ornament.value);
+
+      const fontMap = {
+        playfair: '"Playfair Display", Georgia, serif',
+        cormorant: '"Cormorant Garamond", Georgia, serif',
+        sans: '"Plus Jakarta Sans", sans-serif'
+      };
+      const fSize = Number(els.fontSize.value);
+      const lHeight = fSize * (Number(els.lineHeight.value) / 100);
+      ctx.font = `600 ${fSize}px ${fontMap[els.font.value]}`;
+      ctx.fillStyle = theme.ink;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const lines = wrapLines(ctx, `“${els.quote.value.trim()}”`, w * 0.68);
+      const centerY = h * (Number(els.textY.value) / 100);
+      const startY = centerY - ((lines.length - 1) * lHeight) / 2;
+      lines.forEach((line, i) => ctx.fillText(line, w / 2, startY + i * lHeight));
+
+      const author = els.author.value.trim();
+      const afterQuoteY = startY + lines.length * lHeight + 36;
+      if (author) {
+        ctx.font = `600 ${Math.round(fSize * 0.52)}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillStyle = theme.accent;
+        ctx.fillText(`— ${author}`, w / 2, afterQuoteY);
+      }
+
+      const handle = els.handle.value.trim();
+      if (handle) {
+        ctx.font = `500 24px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillStyle = theme.accent;
+        ctx.fillText(handle, w / 2, h * 0.87);
+      }
+
+      $("fontSizeVal").textContent = `${fSize}px`;
+      $("lineHeightVal").textContent = (Number(els.lineHeight.value) / 100).toFixed(2);
+      $("textYVal").textContent = `${els.textY.value}%`;
+      $("overlayVal").textContent = `${els.overlay.value}%`;
+    }
+
+    async function generateAiIllustration() {
+      const key = els.apiKey.value.trim();
+      if (!key) {
+        els.status.className = "status err";
+        els.status.textContent = "API Key belum diisi. Gunakan tombol Salin Prompt AI atau unggah latar manual.";
+        return;
+      }
+      const theme = detectTheme(els.quote.value);
+      const prompt = buildPrompt(theme);
+      els.status.className = "status";
+      els.status.textContent = "Memanggil Gemini API untuk membuat ilustrasi...";
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(key)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              instances: [{ prompt }],
+              parameters: { sampleCount: 1, aspectRatio: els.ratio.value }
+            })
+          }
+        );
+        const data = await res.json();
+        if (!res.ok) throw new Error(`${res.status}: ${data?.error?.message || "Gagal membuat gambar AI"}`);
+        const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
+        if (!b64) throw new Error("Respons tidak berisi data gambar.");
+        const img = new Image();
+        img.onload = () => {
+          aiImg = img;
+          renderPoster();
+          els.status.className = "status";
+          els.status.textContent = "Ilustrasi AI berhasil ditempelkan ke poster.";
+        };
+        img.src = `data:image/png;base64,${b64}`;
+      } catch (err) {
+        els.status.className = "status err";
+        els.status.textContent = `Gagal AI (${err.message}). Poster tetap aman dan bisa diunduh.`;
+      }
+    }
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        els.quote.value = PRESETS[btn.dataset.preset] || els.quote.value;
+        renderPoster();
+      });
+    });
+
+    els.charFile.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) { charImg = null; renderPoster(); return; }
+      const res = await compressImage(f, 1024);
+      charImg = res.img;
+      renderPoster();
+      els.status.className = "status";
+      els.status.textContent = "Gambar karakter dikompresi (maks. 1024px) dan siap dipakai.";
+    });
+
+    els.bgFile.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) { bgImg = null; renderPoster(); return; }
+      const res = await compressImage(f, 1400);
+      bgImg = res.img;
+      aiImg = null;
+      renderPoster();
+    });
+
+    $("copyPromptBtn").addEventListener("click", async () => {
+      await navigator.clipboard?.writeText(els.promptBox.textContent);
+      els.status.className = "status";
+      els.status.textContent = "Prompt AI disalin ke clipboard.";
+    });
+
+    $("clearMediaBtn").addEventListener("click", () => {
+      charImg = null; bgImg = null; aiImg = null;
+      els.charFile.value = ""; els.bgFile.value = "";
+      renderPoster();
+    });
+
+    [
+      els.quote, els.author, els.handle, els.ratio, els.ornament,
+      els.font, els.charPos, els.fontSize, els.lineHeight, els.textY, els.overlay
+    ].forEach((el) => {
+      el.addEventListener("input", renderPoster);
+      el.addEventListener("change", renderPoster);
+    });
+
+    $("renderBtn").addEventListener("click", renderPoster);
+    $("aiImageBtn").addEventListener("click", generateAiIllustration);
+    $("downloadBtn").addEventListener("click", () => {
+      renderPoster();
+      const a = document.createElement("a");
+      a.download = `kartunbijak-pro-${els.ratio.value.replace(":", "x")}.png`;
+      a.href = els.canvas.toDataURL("image/png");
+      a.click();
+    });
+
+    renderPoster();
+  </script>
+</body>
+</html>
